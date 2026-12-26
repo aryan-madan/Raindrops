@@ -4,26 +4,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#e7ecf4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#07090e" media="(prefers-color-scheme: dark)">
     <title>Raindrops</title>
+    <link rel="icon" type="image/svg+xml" href="/logo">
     <style>
         :root {
-            --bg: #F2F2F7;
-            --card: #FFFFFF;
-            --text: #000000;
-            --muted: #8E8E93;
-            --border: #C6C6C8;
-            --focus: #007AFF;
-            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color-scheme: light dark;
+            --bg-0: #e7ecf4;
+            --bg-1: #f4f7fb;
+            --text-1: #111114;
+            --text-2: #6c6c74;
+            --text-3: #98989f;
+            --panel: rgba(255, 255, 255, 0.5);
+            --panel-edge: rgba(255, 255, 255, 0.85);
+            --panel-ring: rgba(15, 23, 42, 0.08);
+            --box: rgba(255, 255, 255, 0.52);
+            --box-filled: rgba(255, 255, 255, 0.78);
+            --card-solid: #ffffff;
+            --blue: #007aff;
+            --blue-hi: #1ea6ff;
+            --blue-soft: rgba(0, 122, 255, 0.12);
+            --danger: #ff3b30;
+            --shadow-card: 0 30px 70px rgba(15, 23, 42, 0.18), 0 4px 14px rgba(15, 23, 42, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 0.5px rgba(15, 23, 42, 0.08);
+            --blob-a: rgba(0, 203, 255, 0.38);
+            --blob-b: rgba(88, 120, 255, 0.3);
+            --blob-c: rgba(0, 203, 255, 0.22);
+            --blob-d: rgba(150, 120, 255, 0.22);
+            --grain-opacity: 0.16;
+            --grain-blend: soft-light;
+            --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg: #000000;
-                --card: #1C1C1E;
-                --text: #FFFFFF;
-                --muted: #8E8E93;
-                --border: #38383A;
+                --bg-0: #07090e;
+                --bg-1: #0d1018;
+                --text-1: #f5f5f7;
+                --text-2: #a3a3ac;
+                --text-3: #6f6f79;
+                --panel: rgba(24, 27, 36, 0.52);
+                --panel-edge: rgba(255, 255, 255, 0.14);
+                --panel-ring: rgba(0, 0, 0, 0.5);
+                --box: rgba(44, 48, 60, 0.5);
+                --box-filled: rgba(62, 68, 86, 0.72);
+                --card-solid: #1c1f28;
+                --blue: #0a84ff;
+                --blue-hi: #39b3ff;
+                --blue-soft: rgba(10, 132, 255, 0.2);
+                --shadow-card: 0 30px 80px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.35),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 0.5px rgba(0, 0, 0, 0.5);
+                --blob-a: rgba(0, 170, 255, 0.3);
+                --blob-b: rgba(74, 96, 255, 0.25);
+                --blob-c: rgba(0, 203, 255, 0.16);
+                --blob-d: rgba(140, 96, 255, 0.18);
+                --grain-opacity: 0.2;
+                --grain-blend: overlay;
             }
+        }
+
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            :root {
+                --panel: #f6f8fb;
+                --box: #ffffff;
+                --box-filled: #ffffff;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --panel: #14161e;
+                    --box: #20232c;
+                    --box-filled: #2a2e3a;
+                }
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
         }
 
         body {
@@ -32,125 +94,310 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);
             font-family: var(--font);
-            background: var(--bg);
-            color: var(--text);
+            background: var(--bg-0);
+            color: var(--text-1);
+            letter-spacing: -0.012em;
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
         }
 
-        .container {
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -18%;
+            z-index: -2;
+            background:
+                radial-gradient(42% 46% at 14% 18%, var(--blob-a), transparent 70%),
+                radial-gradient(40% 42% at 86% 14%, var(--blob-b), transparent 72%),
+                radial-gradient(54% 52% at 64% 92%, var(--blob-c), transparent 72%),
+                radial-gradient(38% 44% at 8% 86%, var(--blob-d), transparent 70%),
+                linear-gradient(160deg, var(--bg-1), var(--bg-0));
+            animation: drift 32s ease-in-out infinite alternate;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: var(--grain-opacity);
+            mix-blend-mode: var(--grain-blend);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 140px 140px;
+        }
+
+        @keyframes drift {
+            from { transform: translate3d(-1.5%, -1%, 0) scale(1.02); }
+            to { transform: translate3d(1.5%, 1.5%, 0) scale(1.06); }
+        }
+
+        .card {
+            position: relative;
             width: 100%;
-            max-width: 320px;
-            padding: 20px;
+            max-width: 372px;
+            padding: 34px 26px 24px;
+            border-radius: 36px;
             text-align: center;
+            background: var(--panel);
+            -webkit-backdrop-filter: blur(34px) saturate(190%);
+            backdrop-filter: blur(34px) saturate(190%);
+            box-shadow: var(--shadow-card);
         }
 
-        .logo {
-            width: 48px;
-            height: 48px;
-            margin-bottom: 24px;
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(140deg,
+                rgba(255, 255, 255, 0.85),
+                rgba(255, 255, 255, 0.1) 32%,
+                rgba(255, 255, 255, 0) 58%,
+                rgba(255, 255, 255, 0.4));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .logo-tile {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 18px;
+            border-radius: 20px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(160deg, rgba(0, 203, 255, 0.28), rgba(10, 132, 255, 0.14));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 8px 20px rgba(0, 122, 255, 0.18);
+        }
+
+        .logo-tile img {
+            width: 34px;
+            height: 32px;
+            display: block;
         }
 
         h1 {
-            font-size: 22px;
-            font-weight: 600;
-            margin: 0 0 8px 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin: 0 0 6px;
+            line-height: 1.2;
         }
 
-        p {
-            font-size: 15px;
-            color: var(--muted);
-            margin: 0 0 32px 0;
-            line-height: 1.4;
+        .sub {
+            font-size: 14.5px;
+            color: var(--text-2);
+            margin: 0 0 26px;
+            line-height: 1.45;
         }
 
         .pin-wrap {
             position: relative;
             display: flex;
-            gap: 12px;
+            gap: 10px;
             justify-content: center;
         }
 
         .real-input {
             position: absolute;
             inset: 0;
-            opacity: 0;
-            font-size: 24px;
-            letter-spacing: 1em;
+            width: 100%;
             height: 100%;
-            cursor: pointer;
+            opacity: 0;
+            font-size: 16px;
+            letter-spacing: 1em;
+            cursor: text;
+            border: none;
+            background: transparent;
+            z-index: 2;
         }
 
         .box {
-            width: 48px;
-            height: 56px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: var(--card);
+            position: relative;
+            width: 58px;
+            height: 66px;
+            border-radius: 19px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
-            font-weight: 500;
-            transition: 0.2s;
+            font-size: 27px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-1);
+            background: var(--box);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            backdrop-filter: blur(22px) saturate(180%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 0.5px var(--panel-ring), 0 4px 12px rgba(15, 23, 42, 0.07);
+            transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s, background 0.18s, color 0.18s;
         }
 
-        .real-input:focus~.box.active {
-            border-color: var(--focus);
-            box-shadow: 0 0 0 1px var(--focus);
+        .box::after {
+            content: "";
+            position: absolute;
+            inset: 3px 6px auto;
+            height: 36%;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .box::after {
+                opacity: 0.22;
+            }
+        }
+
+        .box.filled {
+            background: var(--box-filled);
+        }
+
+        .real-input:focus ~ .box.active {
+            transform: translateY(-2px);
+            box-shadow:
+                0 0 0 2px var(--blue),
+                0 10px 22px rgba(0, 122, 255, 0.24),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .pin-wrap.error .real-input:focus ~ .box.active {
+            box-shadow:
+                0 0 0 2px var(--danger),
+                0 10px 22px rgba(255, 59, 48, 0.24),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .pin-wrap.error .box {
+            box-shadow:
+                0 0 0 2px var(--danger),
+                0 8px 20px rgba(255, 59, 48, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translateX(-2px); }
+            20%, 80% { transform: translateX(4px); }
+            30%, 50%, 70% { transform: translateX(-6px); }
+            40%, 60% { transform: translateX(6px); }
         }
 
         .error {
-            color: #FF3B30;
-            font-size: 13px;
-            margin-top: 24px;
             min-height: 20px;
-            font-weight: 500;
+            margin-top: 18px;
+            font-size: 14px;
+            font-weight: 550;
+            color: var(--danger);
+        }
+
+        button, input {
+            font-family: inherit;
+            letter-spacing: inherit;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 380px) {
+            .card {
+                padding: 28px 18px 20px;
+                border-radius: 30px;
+            }
+
+            .pin-wrap {
+                gap: 8px;
+            }
+
+            .box {
+                width: 54px;
+                height: 62px;
+                border-radius: 17px;
+                font-size: 25px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body::before {
+                animation: none;
+            }
+
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <img src="/logo" class="logo" alt="R">
+    <div class="card" id="card">
+        <div class="logo-tile"><img src="/logo" alt="Raindrops"></div>
         <h1>Welcome</h1>
-        <p>Enter the 4-digit PIN to continue.</p>
+        <p class="sub">Enter the 4-digit PIN to continue.</p>
 
         <form method="POST" action="/login" id="form">
-            <div class="pin-wrap">
-                <input type="tel" name="pin" class="real-input" id="input" maxlength="4" autocomplete="off" autofocus>
+            <div class="pin-wrap" id="pin-wrap">
+                <input type="tel" name="pin" class="real-input" id="input" maxlength="4" autocomplete="off" inputmode="numeric" pattern="[0-9]*" autofocus aria-label="4-digit PIN">
                 <div class="box" id="b1"></div>
                 <div class="box" id="b2"></div>
                 <div class="box" id="b3"></div>
                 <div class="box" id="b4"></div>
             </div>
-            <div class="error">{{ERROR}}</div>
+            <div class="error" id="error" role="alert" aria-live="polite">{{ERROR}}</div>
         </form>
     </div>
 
     <script>
         const input = document.getElementById('input');
+        const form = document.getElementById('form');
+        const errorEl = document.getElementById('error');
+        const pinWrap = document.getElementById('pin-wrap');
         const boxes = [
             document.getElementById('b1'),
             document.getElementById('b2'),
             document.getElementById('b3'),
             document.getElementById('b4')
         ];
+        let submitting = false;
 
         function update() {
-            const val = input.value;
+            const val = input.value.replace(/\D/g, '').slice(0, 4);
+            if (val !== input.value) input.value = val;
+
+            if (val.length) {
+                errorEl.textContent = '';
+                pinWrap.classList.remove('error');
+            }
+
             boxes.forEach((b, i) => {
                 b.innerText = val[i] || '';
-                if (i === val.length) b.classList.add('active');
-                else b.classList.remove('active');
+                b.classList.toggle('filled', i < val.length);
+                b.classList.toggle('active', i === val.length);
             });
-            if (val.length === 4) document.getElementById('form').submit();
+
+            if (val.length === 4 && !submitting) {
+                submitting = true;
+                form.submit();
+            }
         }
 
         input.addEventListener('input', update);
         update();
 
-        document.querySelector('.pin-wrap').addEventListener('click', () => input.focus());
+        pinWrap.addEventListener('click', () => input.focus());
+
+        if (errorEl.textContent.trim()) {
+            pinWrap.classList.add('error');
+        }
     </script>
 </body>
 
