@@ -6,6 +6,7 @@ let isDraggingSeek = false;
 let currentPath = "";
 let permissions = { read: true, write: true };
 let searchTerm = "";
+let kindFilter = null;
 let liveUpdates = false;
 
 const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
@@ -35,6 +36,15 @@ const ICON_BY_KIND = {
     image: 'ph-file-image',
     file: 'ph-file'
 };
+const KIND_GROUPS = {
+    image: { label: 'Images', kind: 'image' },
+    video: { label: 'Video', kind: 'video' },
+    audio: { label: 'Audio', kind: 'audio' },
+    documents: { label: 'Documents', kind: 'doc' },
+    archives: { label: 'Archives', kind: 'archive' },
+    other: { label: 'Other', kind: 'file' }
+};
+const KIND_GROUP_ORDER = ['image', 'video', 'audio', 'documents', 'archives', 'other'];
 
 document.addEventListener('DOMContentLoaded', () => {
     checkPermissions();
@@ -90,6 +100,25 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const folderNav = document.getElementById('folder-nav');
+    if (folderNav) {
+        folderNav.addEventListener('click', e => {
+            const btn = e.target.closest('[data-folder]');
+            if (btn) openFolder(btn.dataset.folder);
+        });
+    }
+
+    const kindNav = document.getElementById('kind-nav');
+    if (kindNav) {
+        kindNav.addEventListener('click', e => {
+            const btn = e.target.closest('[data-kind-group]');
+            if (!btn) return;
+            const group = btn.dataset.kindGroup;
+            kindFilter = kindFilter === group ? null : group;
+            render(visibleFiles());
+        });
+    }
+
     const fab = document.getElementById('fab-btn');
     if (fab) {
         fab.addEventListener('keydown', e => {
@@ -131,12 +160,13 @@ async function checkPermissions() {
 function updateInterface() {
     updateStatus();
 
-    // Write Permissions
     const uploadSection = document.getElementById('upload-section');
     const fabBtn = document.getElementById('fab-btn');
     const composeBar = document.getElementById('compose-bar');
+    const sideNav = document.querySelector('.side-nav');
 
     if (composeBar) composeBar.style.display = (permissions.read || permissions.write) ? '' : 'none';
+    if (sideNav) sideNav.style.display = permissions.read ? '' : 'none';
     document.body.classList.toggle('read-off', !permissions.read);
 
     if (permissions.write) {
@@ -150,7 +180,6 @@ function updateInterface() {
         window.ondrop = null;
     }
 
-    // Read Permissions
     const searchWrap = document.querySelector('.search-wrap');
     const viewOpts = document.querySelector('.view-opts');
     const container = document.getElementById('container');
@@ -165,26 +194,28 @@ function updateInterface() {
     } else {
         if (searchWrap) searchWrap.style.display = 'none';
         if (viewOpts) viewOpts.style.display = 'none';
-        if (breadcrumbs) breadcrumbs.style.display = 'none';
+        if (breadcrumbs) breadcrumbs.innerHTML = '';
+        if (breadcrumbs) breadcrumbs.classList.remove('show');
         currentFiles = [];
         searchTerm = '';
-        updateHeader(0);
+        kindFilter = null;
+        updateHeader();
 
         if (container) {
             let msg = '';
             if (permissions.write) {
                 msg = `
                 <div class="empty">
-                    <div class="empty-icon"><i class="ph-fill ph-cloud-arrow-up"></i></div>
+                    <div class="empty-icon"><i class="ph ph-cloud-arrow-up"></i></div>
                     <h3>Drop box mode</h3>
-                    <p>You can upload files, but existing files are hidden.</p>
+                    <p>Existing files are hidden. Uploads go straight to this device.</p>
                 </div>`;
             } else {
                 msg = `
                 <div class="empty">
-                    <div class="empty-icon"><i class="ph-fill ph-lock-key"></i></div>
-                    <h3>Clipboard only</h3>
-                    <p>File transfer is currently disabled by the host.</p>
+                    <div class="empty-icon"><i class="ph ph-lock-simple"></i></div>
+                    <h3>Transfer disabled</h3>
+                    <p>File access is turned off by the host.</p>
                 </div>`;
             }
             container.className = viewMode;
@@ -196,25 +227,14 @@ function updateInterface() {
 function updateStatus() {
     const dot = document.getElementById('status-dot');
     const title = document.getElementById('status-title');
-    const sub = document.getElementById('status-sub');
-    if (!dot || !title || !sub) return;
+    if (!dot || !title) return;
 
-    let t = 'Full access';
-    let s = 'Read and upload';
-    if (permissions.read && !permissions.write) {
-        t = 'Read only';
-        s = 'Uploads are turned off';
-    } else if (!permissions.read && permissions.write) {
-        t = 'Drop box';
-        s = 'Uploads only';
-    } else if (!permissions.read && !permissions.write) {
-        t = 'Locked';
-        s = 'Disabled by host';
-    } else if (!liveUpdates) {
-        s = 'Reconnecting…';
-    }
-    title.textContent = t;
-    sub.textContent = s;
+    let label = 'Full access';
+    if (permissions.read && !permissions.write) label = 'Read only';
+    else if (!permissions.read && permissions.write) label = 'Drop box';
+    else if (!permissions.read && !permissions.write) label = 'Locked';
+
+    title.textContent = label;
     dot.classList.toggle('off', !liveUpdates);
 }
 
@@ -232,8 +252,11 @@ function setView(mode) {
 }
 
 function visibleFiles() {
-    if (!searchTerm) return currentFiles;
-    return currentFiles.filter(item => item.name.toLowerCase().includes(searchTerm));
+    return currentFiles.filter(item => {
+        if (searchTerm && !item.name.toLowerCase().includes(searchTerm)) return false;
+        if (kindFilter && item.type !== 'folder' && groupFor(kindFor(item.name, item.type)) !== kindFilter) return false;
+        return true;
+    });
 }
 
 async function load() {
@@ -241,7 +264,6 @@ async function load() {
     try {
         const res = await fetch(`/list?path=${encodeURIComponent(currentPath)}`);
         if (res.status === 403) {
-            // Permissions might have changed mid-session
             permissions.read = false;
             updateInterface();
             return;
@@ -262,58 +284,46 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
-function updateHeader(shownCount) {
+function updateHeader() {
     const title = document.getElementById('folder-title');
-    const meta = document.getElementById('folder-meta');
     const count = document.getElementById('file-count');
-
     const folderName = currentPath ? currentPath.split('/').pop() : 'All Files';
     if (title) title.textContent = folderName;
-
-    const total = currentFiles.length;
-    if (meta) {
-        if (!permissions.read) {
-            if (permissions.write) meta.textContent = 'Drop box mode';
-            else meta.textContent = 'Unavailable';
-        } else if (searchTerm && typeof shownCount === 'number' && shownCount !== total) {
-            meta.textContent = `${shownCount} of ${total} ${total === 1 ? 'item' : 'items'}`;
-        } else if (total === 0) {
-            meta.textContent = 'Empty folder';
-        } else {
-            meta.textContent = `${total} ${total === 1 ? 'item' : 'items'}`;
-        }
-    }
-    if (count) count.textContent = permissions.read && !currentPath && total ? String(total) : '';
+    if (count) count.textContent = permissions.read && currentFiles.length ? String(currentFiles.length) : '';
 }
 
 function updateBreadcrumbs() {
-    if (!permissions.read) return;
     const el = document.getElementById('breadcrumbs');
     if (!el) return;
-
-    let html = `<button class="crumb ${currentPath === '' ? 'active' : ''}" data-path=""><i class="ph-fill ph-house"></i>Home</button>`;
-
-    if (currentPath) {
-        const parts = currentPath.split('/');
-        let buildPath = '';
-        parts.forEach((p, i) => {
-            buildPath += (buildPath ? '/' : '') + p;
-            const isActive = i === parts.length - 1;
-            html += `<i class="ph-bold ph-caret-right crumb-sep"></i>`;
-            html += `<button class="crumb ${isActive ? 'active' : ''}" data-path="${escapeHtml(buildPath)}" title="${escapeHtml(buildPath)}">${escapeHtml(p)}</button>`;
-        });
-
-        const dlUrl = `/files/${encodeURIComponent(currentPath)}`;
-        html += `<a href="${dlUrl}" class="btn-dl-folder" download><i class="ph-bold ph-download-simple"></i> Download folder</a>`;
+    if (!permissions.read || !currentPath) {
+        el.innerHTML = '';
+        el.classList.remove('show');
+        return;
     }
 
+    const parts = currentPath.split('/');
+    let html = `<button class="crumb" data-path="">All Files</button>`;
+    let buildPath = '';
+    parts.forEach((p, i) => {
+        buildPath += (buildPath ? '/' : '') + p;
+        html += `<i class="ph-bold ph-caret-right crumb-sep"></i>`;
+        if (i === parts.length - 1) {
+            html += `<span class="crumb current">${escapeHtml(p)}</span>`;
+        } else {
+            html += `<button class="crumb" data-path="${escapeHtml(buildPath)}" title="${escapeHtml(buildPath)}">${escapeHtml(p)}</button>`;
+        }
+    });
+    html += `<a href="/files/${encodeURIComponent(currentPath)}" class="btn-dl-folder" download><i class="ph-bold ph-download-simple"></i>Download</a>`;
+
     el.innerHTML = html;
+    el.classList.add('show');
 }
 
 function navigateTo(path) {
     if (!permissions.read) return;
     currentPath = path;
     resetSearch();
+    kindFilter = null;
     load();
     scrollToTop();
 }
@@ -322,6 +332,14 @@ function resetSearch() {
     searchTerm = "";
     const search = document.getElementById('search');
     if (search) search.value = '';
+}
+
+function clearFilters() {
+    if (!permissions.read) return;
+    resetSearch();
+    kindFilter = null;
+    render(visibleFiles());
+    scrollToTop();
 }
 
 function scrollToTop() {
@@ -339,27 +357,83 @@ function iconFor(kind) {
     return ICON_BY_KIND[kind] || 'ph-file';
 }
 
+function groupFor(kind) {
+    if (kind === 'image' || kind === 'video' || kind === 'audio') return kind;
+    if (kind === 'archive') return 'archives';
+    if (['pdf', 'doc', 'sheet', 'code', 'text'].includes(kind)) return 'documents';
+    return 'other';
+}
+
+function renderSidebar() {
+    const folderSection = document.getElementById('folder-section');
+    const folderNav = document.getElementById('folder-nav');
+    const kindSection = document.getElementById('kind-section');
+    const kindNav = document.getElementById('kind-nav');
+    const navAll = document.getElementById('nav-all');
+    if (!folderSection || !folderNav || !kindSection || !kindNav) return;
+
+    const folders = currentFiles.filter(item => item.type === 'folder');
+    folderSection.hidden = !permissions.read || folders.length === 0;
+    folderNav.innerHTML = folders.map(item => {
+        const name = escapeHtml(item.name);
+        return `
+        <button class="nav-item nav-sub" data-folder="${name}" title="${name}">
+            <i class="ph-fill ph-folder"></i>
+            <span class="nav-text">${name}</span>
+        </button>`;
+    }).join('');
+
+    const counts = {};
+    currentFiles.forEach(item => {
+        if (item.type === 'folder') return;
+        const group = groupFor(kindFor(item.name, item.type));
+        counts[group] = (counts[group] || 0) + 1;
+    });
+    const rows = KIND_GROUP_ORDER.filter(group => counts[group]).map(group => {
+        const info = KIND_GROUPS[group];
+        const active = kindFilter === group;
+        return `
+        <button class="nav-item kind-row ${active ? 'active' : ''}" data-kind-group="${group}" data-kind="${info.kind}">
+            <span class="kind-dot"></span>
+            <span class="nav-text">${info.label}</span>
+            <span class="nav-count">${counts[group]}</span>
+        </button>`;
+    });
+    kindSection.hidden = !permissions.read || rows.length === 0;
+    kindNav.innerHTML = rows.join('');
+
+    if (navAll) navAll.classList.toggle('active', !kindFilter && !searchTerm);
+}
+
 function render(files) {
     if (!permissions.read) return;
     const el = document.getElementById('container');
     if (!el) return;
 
-    updateHeader(files.length);
+    updateHeader();
+    renderSidebar();
 
     if (!files.length) {
         if (searchTerm) {
             el.innerHTML = `
             <div class="empty">
-                <div class="empty-icon"><i class="ph-fill ph-magnifying-glass"></i></div>
+                <div class="empty-icon"><i class="ph ph-magnifying-glass"></i></div>
                 <h3>No results</h3>
                 <p>Nothing matches “${escapeHtml(searchTerm)}”.</p>
+            </div>`;
+        } else if (kindFilter && KIND_GROUPS[kindFilter]) {
+            el.innerHTML = `
+            <div class="empty">
+                <div class="empty-icon"><i class="ph ph-funnel-simple"></i></div>
+                <h3>No ${KIND_GROUPS[kindFilter].label.toLowerCase()}</h3>
+                <button class="btn-empty" onclick="clearFilters()">Show all files</button>
             </div>`;
         } else {
             el.innerHTML = `
             <div class="empty">
-                <div class="empty-icon"><i class="ph-fill ph-cloud-arrow-up"></i></div>
-                <h3>No files yet</h3>
-                <p>${permissions.write ? 'Drop files here or use the upload button.' : 'Nothing has been shared to this folder.'}</p>
+                <div class="empty-icon"><i class="ph ph-cloud-arrow-up"></i></div>
+                <h3>No files here</h3>
+                ${permissions.write ? `<button class="btn-empty" onclick="triggerFile()"><i class="ph-bold ph-plus"></i>Upload files</button>` : ''}
             </div>`;
         }
         return;
@@ -385,27 +459,25 @@ function render(files) {
 
             return `
             <div class="card" data-name="${safeName}" data-type="${type}" data-kind="${kind}" tabindex="0" role="button" title="${safeName}" aria-label="${safeName}">
-                <div class="card-preview">${preview}</div>
-                <div class="card-info">
-                    <div class="name">${safeName}</div>
-                    <div class="meta">${escapeHtml(meta)}</div>
+                <div class="card-thumb">${preview}</div>
+                <div class="card-text">
+                    <div class="card-name">${safeName}</div>
+                    <div class="card-meta">${escapeHtml(meta)}</div>
                 </div>
-            </div>`;
-        } else {
-            const preview = isImg
-                ? `<img src="${url}" loading="lazy" alt="">`
-                : `<i class="ph-fill ${icon}"></i>`;
-
-            return `
-            <div class="row" data-name="${safeName}" data-type="${type}" data-kind="${kind}" tabindex="0" role="button" title="${safeName}" aria-label="${safeName}">
-                <div class="row-icon">${preview}</div>
-                <div class="row-body">
-                    <div class="row-name">${safeName}</div>
-                    <div class="row-size">${escapeHtml(meta)}</div>
-                </div>
-                <i class="ph-bold ph-caret-right row-chev"></i>
             </div>`;
         }
+
+        const preview = isImg
+            ? `<img src="${url}" loading="lazy" alt="">`
+            : `<i class="ph-fill ${icon}"></i>`;
+
+        return `
+        <div class="row" data-name="${safeName}" data-type="${type}" data-kind="${kind}" tabindex="0" role="button" title="${safeName}" aria-label="${safeName}">
+            <div class="row-icon">${preview}</div>
+            <div class="row-name">${safeName}</div>
+            <div class="row-meta">${escapeHtml(meta)}</div>
+            <i class="ph-bold ph-caret-right row-chev"></i>
+        </div>`;
     }).join('');
 }
 
@@ -413,6 +485,7 @@ function openFolder(name) {
     if (!permissions.read) return;
     currentPath = currentPath ? `${currentPath}/${name}` : name;
     resetSearch();
+    kindFilter = null;
     load();
     scrollToTop();
 }

@@ -4,78 +4,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#e7ecf4" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#07090e" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0c0d0f" media="(prefers-color-scheme: dark)">
     <title>Raindrops</title>
     <link rel="icon" type="image/svg+xml" href="/logo">
     <style>
         :root {
             color-scheme: light dark;
-            --bg-0: #e7ecf4;
-            --bg-1: #f4f7fb;
-            --text-1: #111114;
-            --text-2: #6c6c74;
-            --text-3: #98989f;
-            --panel: rgba(255, 255, 255, 0.5);
-            --panel-edge: rgba(255, 255, 255, 0.85);
-            --panel-ring: rgba(15, 23, 42, 0.08);
-            --box: rgba(255, 255, 255, 0.52);
-            --box-filled: rgba(255, 255, 255, 0.78);
-            --card-solid: #ffffff;
-            --blue: #007aff;
-            --blue-hi: #1ea6ff;
-            --blue-soft: rgba(0, 122, 255, 0.12);
+            --bg: #f3f4f6;
+            --main: #ffffff;
+            --fill: #f1f2f5;
+            --fill-strong: #e4e6ea;
+            --fg-primary: #15171b;
+            --fg-secondary: #63666e;
+            --fg-tertiary: #989ba3;
+            --hairline: rgba(18, 21, 27, 0.08);
+            --hairline-strong: rgba(18, 21, 27, 0.14);
+            --accent: #00a8d6;
+            --accent-bright: #00cbff;
+            --focus: #00a8d6;
             --danger: #ff3b30;
-            --shadow-card: 0 30px 70px rgba(15, 23, 42, 0.18), 0 4px 14px rgba(15, 23, 42, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 0.5px rgba(15, 23, 42, 0.08);
-            --blob-a: rgba(0, 203, 255, 0.38);
-            --blob-b: rgba(88, 120, 255, 0.3);
-            --blob-c: rgba(0, 203, 255, 0.22);
-            --blob-d: rgba(150, 120, 255, 0.22);
-            --grain-opacity: 0.16;
-            --grain-blend: soft-light;
+            --shadow-shell: 0 30px 80px rgba(16, 24, 40, 0.16), 0 4px 14px rgba(16, 24, 40, 0.08);
             --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg-0: #07090e;
-                --bg-1: #0d1018;
-                --text-1: #f5f5f7;
-                --text-2: #a3a3ac;
-                --text-3: #6f6f79;
-                --panel: rgba(24, 27, 36, 0.52);
-                --panel-edge: rgba(255, 255, 255, 0.14);
-                --panel-ring: rgba(0, 0, 0, 0.5);
-                --box: rgba(44, 48, 60, 0.5);
-                --box-filled: rgba(62, 68, 86, 0.72);
-                --card-solid: #1c1f28;
-                --blue: #0a84ff;
-                --blue-hi: #39b3ff;
-                --blue-soft: rgba(10, 132, 255, 0.2);
-                --shadow-card: 0 30px 80px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.35),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 0.5px rgba(0, 0, 0, 0.5);
-                --blob-a: rgba(0, 170, 255, 0.3);
-                --blob-b: rgba(74, 96, 255, 0.25);
-                --blob-c: rgba(0, 203, 255, 0.16);
-                --blob-d: rgba(140, 96, 255, 0.18);
-                --grain-opacity: 0.2;
-                --grain-blend: overlay;
-            }
-        }
-
-        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-            :root {
-                --panel: #f6f8fb;
-                --box: #ffffff;
-                --box-filled: #ffffff;
-            }
-            @media (prefers-color-scheme: dark) {
-                :root {
-                    --panel: #14161e;
-                    --box: #20232c;
-                    --box-filled: #2a2e3a;
-                }
+                --bg: #0c0d0f;
+                --main: #17181b;
+                --fill: #212327;
+                --fill-strong: #2c2f34;
+                --fg-primary: #f3f4f6;
+                --fg-secondary: #9a9da5;
+                --fg-tertiary: #63666e;
+                --hairline: rgba(255, 255, 255, 0.08);
+                --hairline-strong: rgba(255, 255, 255, 0.14);
+                --accent: #00cbff;
+                --focus: #00cbff;
+                --danger: #ff453a;
+                --shadow-shell: 0 30px 90px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.35);
             }
         }
 
@@ -91,118 +58,120 @@
         body {
             margin: 0;
             min-height: 100dvh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);
-            font-family: var(--font);
-            background: var(--bg-0);
-            color: var(--text-1);
-            letter-spacing: -0.012em;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            overflow-x: hidden;
-        }
-
-        body::before {
-            content: "";
-            position: fixed;
-            inset: -18%;
-            z-index: -2;
-            background:
-                radial-gradient(42% 46% at 14% 18%, var(--blob-a), transparent 70%),
-                radial-gradient(40% 42% at 86% 14%, var(--blob-b), transparent 72%),
-                radial-gradient(54% 52% at 64% 92%, var(--blob-c), transparent 72%),
-                radial-gradient(38% 44% at 8% 86%, var(--blob-d), transparent 70%),
-                linear-gradient(160deg, var(--bg-1), var(--bg-0));
-            animation: drift 32s ease-in-out infinite alternate;
-        }
-
-        body::after {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            opacity: var(--grain-opacity);
-            mix-blend-mode: var(--grain-blend);
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-            background-size: 140px 140px;
-        }
-
-        @keyframes drift {
-            from { transform: translate3d(-1.5%, -1%, 0) scale(1.02); }
-            to { transform: translate3d(1.5%, 1.5%, 0) scale(1.06); }
-        }
-
-        .card {
-            position: relative;
-            width: 100%;
-            max-width: 372px;
-            padding: 34px 26px 24px;
-            border-radius: 36px;
-            text-align: center;
-            background: var(--panel);
-            -webkit-backdrop-filter: blur(34px) saturate(190%);
-            backdrop-filter: blur(34px) saturate(190%);
-            box-shadow: var(--shadow-card);
-        }
-
-        .card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 1px;
-            background: linear-gradient(140deg,
-                rgba(255, 255, 255, 0.85),
-                rgba(255, 255, 255, 0.1) 32%,
-                rgba(255, 255, 255, 0) 58%,
-                rgba(255, 255, 255, 0.4));
-            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            mask-composite: exclude;
-            pointer-events: none;
-        }
-
-        .logo-tile {
-            width: 64px;
-            height: 64px;
-            margin: 0 auto 18px;
-            border-radius: 20px;
             display: grid;
             place-items: center;
-            background: linear-gradient(160deg, rgba(0, 203, 255, 0.28), rgba(10, 132, 255, 0.14));
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 8px 20px rgba(0, 122, 255, 0.18);
+            padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);
+            background: var(--bg);
+            color: var(--fg-primary);
+            font-family: var(--font);
+            letter-spacing: -0.01em;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
-        .logo-tile img {
-            width: 34px;
-            height: 32px;
+        .shell {
+            width: 100%;
+            max-width: 860px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-radius: 26px;
+            overflow: hidden;
+            background: var(--main);
+            border: 1px solid var(--hairline);
+            box-shadow: var(--shadow-shell);
+        }
+
+        /* Brand panel: deep ink with concentric rain rings and the droplet mark */
+        .brand-panel {
+            position: relative;
+            min-height: 460px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            background:
+                radial-gradient(90% 70% at 50% 112%, rgba(0, 203, 255, 0.34), rgba(0, 203, 255, 0) 62%),
+                linear-gradient(180deg, #0a1d26 0%, #061319 100%);
+            color: #ffffff;
+        }
+
+        .brand-panel::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 54%;
+            width: 200%;
+            aspect-ratio: 1 / 1;
+            transform: translate(-50%, -50%);
+            background: repeating-radial-gradient(circle at 50% 50%,
+                rgba(255, 255, 255, 0) 0,
+                rgba(255, 255, 255, 0) 34px,
+                rgba(0, 203, 255, 0.12) 34px,
+                rgba(0, 203, 255, 0.12) 36px);
+            pointer-events: none;
+        }
+
+        .brand-wordmark {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-wordmark img {
+            width: 22px;
+            height: 21px;
             display: block;
         }
 
-        h1 {
-            font-size: 24px;
-            font-weight: 700;
-            letter-spacing: -0.03em;
-            margin: 0 0 6px;
-            line-height: 1.2;
+        .brand-mark {
+            position: relative;
+            align-self: center;
+            margin: auto;
+            width: 96px;
+            height: 92px;
+            display: grid;
+            place-items: center;
         }
 
-        .sub {
-            font-size: 14.5px;
-            color: var(--text-2);
-            margin: 0 0 26px;
-            line-height: 1.45;
+        .brand-mark img {
+            width: 96px;
+            height: 92px;
+            display: block;
+            filter: drop-shadow(0 14px 30px rgba(0, 203, 255, 0.35));
+        }
+
+        .brand-foot {
+            position: relative;
+            height: 20px;
+        }
+
+        /* Form panel */
+        .form-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 44px 42px;
+            background: var(--main);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 650;
+            letter-spacing: -0.025em;
+            line-height: 1.25;
         }
 
         .pin-wrap {
             position: relative;
             display: flex;
             gap: 10px;
-            justify-content: center;
+            margin-top: 26px;
         }
 
         .real-input {
@@ -220,66 +189,46 @@
         }
 
         .box {
-            position: relative;
-            width: 58px;
-            height: 66px;
-            border-radius: 19px;
+            width: 54px;
+            height: 64px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 27px;
+            font-size: 26px;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
-            color: var(--text-1);
-            background: var(--box);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
-            backdrop-filter: blur(22px) saturate(180%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 0.5px var(--panel-ring), 0 4px 12px rgba(15, 23, 42, 0.07);
-            transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s, background 0.18s, color 0.18s;
-        }
-
-        .box::after {
-            content: "";
-            position: absolute;
-            inset: 3px 6px auto;
-            height: 36%;
-            border-radius: 14px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
-            opacity: 0.7;
-            pointer-events: none;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            .box::after {
-                opacity: 0.22;
-            }
+            color: var(--fg-primary);
+            background: var(--fill);
+            border: 1.5px solid transparent;
+            transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.16s, border-color 0.16s, box-shadow 0.16s;
         }
 
         .box.filled {
-            background: var(--box-filled);
+            background: var(--fill-strong);
         }
 
         .real-input:focus ~ .box.active {
-            transform: translateY(-2px);
-            box-shadow:
-                0 0 0 2px var(--blue),
-                0 10px 22px rgba(0, 122, 255, 0.24),
-                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            background: var(--main);
+            border-color: var(--focus);
+            box-shadow: 0 0 0 3px rgba(0, 203, 255, 0.18);
         }
 
-        .pin-wrap.error .real-input:focus ~ .box.active {
-            box-shadow:
-                0 0 0 2px var(--danger),
-                0 10px 22px rgba(255, 59, 48, 0.24),
-                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        @media (prefers-color-scheme: dark) {
+            .real-input:focus ~ .box.active {
+                background: var(--fill);
+                box-shadow: 0 0 0 3px rgba(0, 203, 255, 0.2);
+            }
         }
 
         .pin-wrap.error .box {
-            box-shadow:
-                0 0 0 2px var(--danger),
-                0 8px 20px rgba(255, 59, 48, 0.22),
-                inset 0 1px 0 rgba(255, 255, 255, 0.6);
-            animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+            border-color: var(--danger);
+            animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        .pin-wrap.error .real-input:focus ~ .box.active {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.16);
         }
 
         @keyframes shake {
@@ -291,8 +240,8 @@
 
         .error {
             min-height: 20px;
-            margin-top: 18px;
-            font-size: 14px;
+            margin-top: 14px;
+            font-size: 13.5px;
             font-weight: 550;
             color: var(--danger);
         }
@@ -303,14 +252,47 @@
         }
 
         :focus-visible {
-            outline: 2px solid var(--blue);
+            outline: 2px solid var(--focus);
             outline-offset: 2px;
         }
 
-        @media (max-width: 380px) {
-            .card {
-                padding: 28px 18px 20px;
-                border-radius: 30px;
+        @media (max-width: 680px) {
+            .shell {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+                border-radius: 22px;
+            }
+
+            .brand-panel {
+                min-height: 0;
+                height: 132px;
+                padding: 18px 20px;
+                flex-direction: row;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .brand-wordmark {
+                display: none;
+            }
+
+            .brand-mark {
+                margin: 0;
+                width: 64px;
+                height: 61px;
+            }
+
+            .brand-mark img {
+                width: 64px;
+                height: 61px;
+            }
+
+            .brand-foot {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 28px 22px 24px;
             }
 
             .pin-wrap {
@@ -318,18 +300,12 @@
             }
 
             .box {
-                width: 54px;
-                height: 62px;
-                border-radius: 17px;
-                font-size: 25px;
+                flex: 1;
+                height: 60px;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            body::before {
-                animation: none;
-            }
-
             *, *::before, *::after {
                 transition-duration: 0.01ms !important;
                 animation-duration: 0.01ms !important;
@@ -339,21 +315,29 @@
 </head>
 
 <body>
-    <div class="card" id="card">
-        <div class="logo-tile"><img src="/logo" alt="Raindrops"></div>
-        <h1>Welcome</h1>
-        <p class="sub">Enter the 4-digit PIN to continue.</p>
-
-        <form method="POST" action="/login" id="form">
-            <div class="pin-wrap" id="pin-wrap">
-                <input type="tel" name="pin" class="real-input" id="input" maxlength="4" autocomplete="off" inputmode="numeric" pattern="[0-9]*" autofocus aria-label="4-digit PIN">
-                <div class="box" id="b1"></div>
-                <div class="box" id="b2"></div>
-                <div class="box" id="b3"></div>
-                <div class="box" id="b4"></div>
+    <div class="shell">
+        <div class="brand-panel">
+            <div class="brand-wordmark">
+                <img src="/logo" alt="">
+                <span>Raindrops</span>
             </div>
-            <div class="error" id="error" role="alert" aria-live="polite">{{ERROR}}</div>
-        </form>
+            <div class="brand-mark"><img src="/logo" alt="Raindrops"></div>
+            <div class="brand-foot"></div>
+        </div>
+
+        <div class="form-panel">
+            <h1>Enter your PIN</h1>
+            <form method="POST" action="/login" id="form">
+                <div class="pin-wrap" id="pin-wrap">
+                    <input type="tel" name="pin" class="real-input" id="input" maxlength="4" autocomplete="off" inputmode="numeric" pattern="[0-9]*" autofocus aria-label="4-digit PIN">
+                    <div class="box" id="b1"></div>
+                    <div class="box" id="b2"></div>
+                    <div class="box" id="b3"></div>
+                    <div class="box" id="b4"></div>
+                </div>
+                <div class="error" id="error" role="alert" aria-live="polite">{{ERROR}}</div>
+            </form>
+        </div>
     </div>
 
     <script>
