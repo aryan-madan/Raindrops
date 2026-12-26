@@ -5,6 +5,75 @@ import CoreImage.CIFilterBuiltins
 import Foundation
 import AppKit
 
+enum Theme {
+    static let brand = Color(red: 0, green: 203 / 255, blue: 1)
+
+    static func adaptive(dark: NSColor, light: NSColor) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+        })
+    }
+
+    static let canvas = adaptive(
+        dark: NSColor(white: 0.082, alpha: 1),
+        light: NSColor(white: 0.975, alpha: 1)
+    )
+    static let field = adaptive(
+        dark: NSColor(white: 1, alpha: 0.08),
+        light: NSColor(white: 0, alpha: 0.06)
+    )
+    static let tile = adaptive(
+        dark: NSColor(white: 1, alpha: 0.055),
+        light: NSColor.white
+    )
+    static let tileHover = adaptive(
+        dark: NSColor(white: 1, alpha: 0.1),
+        light: NSColor(white: 0.94, alpha: 1)
+    )
+    static let rowHover = adaptive(
+        dark: NSColor(white: 1, alpha: 0.07),
+        light: NSColor(white: 0, alpha: 0.055)
+    )
+    static let selection = adaptive(
+        dark: NSColor(red: 0, green: 203 / 255, blue: 1, alpha: 0.18),
+        light: NSColor(red: 0, green: 170 / 255, blue: 0.88, alpha: 0.15)
+    )
+    static let tileShadow = adaptive(
+        dark: NSColor(white: 0, alpha: 0),
+        light: NSColor(white: 0, alpha: 0.07)
+    )
+
+    // Liquid glass surfaces
+    static let onGlass = adaptive(
+        dark: NSColor(white: 0.97, alpha: 1),
+        light: NSColor(white: 0.08, alpha: 1)
+    )
+    static let onGlassSecondary = adaptive(
+        dark: NSColor(white: 0.7, alpha: 1),
+        light: NSColor(white: 0.4, alpha: 1)
+    )
+    static let glassWash = adaptive(
+        dark: NSColor(white: 1, alpha: 0.045),
+        light: NSColor(white: 1, alpha: 0.62)
+    )
+    static let glassWell = adaptive(
+        dark: NSColor(white: 1, alpha: 0.1),
+        light: NSColor(white: 0, alpha: 0.065)
+    )
+    static let rimTop = adaptive(
+        dark: NSColor(white: 1, alpha: 0.6),
+        light: NSColor(white: 1, alpha: 0.95)
+    )
+    static let rimMid = adaptive(
+        dark: NSColor(white: 1, alpha: 0.06),
+        light: NSColor(white: 1, alpha: 0.3)
+    )
+    static let rimBottom = adaptive(
+        dark: NSColor(white: 1, alpha: 0.34),
+        light: NSColor(white: 0, alpha: 0.1)
+    )
+}
+
 @MainActor
 class Store: ObservableObject {
     @Published var host: String = "Starting..."

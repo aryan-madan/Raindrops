@@ -23,11 +23,11 @@ struct Raindrops: App {
         Window("Raindrops", id: "mainWindow") {
             Home()
                 .environmentObject(store)
-                .preferredColorScheme(.dark)
                 .onAppear { store.boot() }
         }
+        .defaultSize(width: 1040, height: 700)
         .windowStyle(HiddenTitleBarWindowStyle())
-        .windowResizability(.contentSize)
+        .windowResizability(.contentMinSize)
         
         MenuBarExtra {
             MenuBarView()
