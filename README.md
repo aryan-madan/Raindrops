@@ -1,35 +1,64 @@
-<img src="./Website/public/og.png" alt="Raindrops Banner" />
+<div align="center">
+  <img src="./assets/icon.png" alt="Raindrops app icon" width="120">
 
-# raindrops
-(yes the name is inspired by airdrop)
-a modern tool to share files between your mac and everything else.
-to use, download the .pkg file and run it, follow thru with the setup and the app will be in the applications folder & installed ^-^
+  # Raindrops
 
-## demo
-https://github.com/user-attachments/assets/bcfe7d10-9958-4f2b-8944-3aec410ac0d2
+  <p>Break the walled garden.<br>Share files from your Mac with anything that has a browser.</p>
+</div>
 
-## what is this?
-it's a native mac app that spins up a server on your machine. this lets you share files with androids, windows pcs, or linux machines just by opening a link in their browser. basically airdrop, but for everyone.
+## Screenshots
 
-## features
-- **local transfer:** blazing fast sharing over your local wifi.
-- **go public:** click one button to generate a public link (via cloudflare -tunnel) to share files with anyone, anywhere in the world.
-- **browser based:** no app needed on the receiving device.
-- **native ui:** built with swiftui, looking right at home on macos.
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><img src="./assets/host.png" alt="The Raindrops Mac app with shared photos and messages" width="230"><br><sub>Mac app</sub></td>
+      <td align="center"><img src="./assets/panel.png" alt="Raindrops settings with sharing, PIN, and guest approval" width="230"><br><sub>Settings</sub></td>
+      <td align="center"><img src="./assets/attachments.png" alt="Raindrops attachments page with shared photos" width="230"><br><sub>Attachments</sub></td>
+    </tr>
+    <tr>
+      <td align="center"><img src="./assets/notice.png" alt="A join request from Aryan in the Raindrops Mac app" width="230"><br><sub>Join request</sub></td>
+      <td align="center"><img src="./assets/guest.png" alt="The Raindrops guest client in a browser" width="230"><br><sub>Guest chat</sub></td>
+      <td align="center"><img src="./assets/join.png" alt="The guest join screen" width="230"><br><sub>Joining</sub></td>
+    </tr>
+  </table>
+</div>
 
+## The idea
 
-## why
-i didnt like that apple airdrop walled you into one ecosystem and i wanted something to transfer files quickly and not have to give my files / images to google :(
-so, i made this :D
+AirDrop is lovely until the other person is on Android, Windows, or Linux. Raindrops turns your Mac into the sharing point instead: the Mac app starts a small server, you share its link, and anyone with a browser can join. Files land straight on your machine, untouched and at full quality.
 
-files land instantly in a `Raindrops` folder in your downloads.
+<!-- Demo video: assets/demo.mp4 -->
 
-## built with
-- swift & swiftui
-- vapor
+## Getting started
 
-## restrictions
-macos tahoe 26
-arm64 based macs only
+Requires macOS 26 (Tahoe) on Apple Silicon, Node.js, and the Xcode command line tools.
 
-enjoy (._.)/
+```sh
+npm install
+npm run mac
+```
+
+That builds the web client, fetches the pinned Cloudflared release (verifying its SHA-256), compiles the SwiftUI app, and opens it. To open the built app again later:
+
+```sh
+open app/Raindrops.app
+```
+
+For the browser client alone:
+
+```sh
+npm install
+npm run dev
+```
+
+## License
+
+[AGPL-3.0](./LICENSE)
+
+---
+
+<div align="center">
+  <sub><a href="https://github.com/aryan-madan/Raindrops">GitHub</a> · <a href="./LICENSE">License</a></sub>
+  <br><br>
+  Made with ❤️ by Ary
+</div>

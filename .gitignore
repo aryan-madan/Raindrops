@@ -1,7 +1,6 @@
-Package.resolved
-.build
-.vscode
-node_modules
-/node_modules/
-App/.build/
-Raindrops.pkg
+node_modules/
+.DS_Store
+.vscode/
+app/.build/
+app/Raindrops.app/
+dist/
