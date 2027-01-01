@@ -3,7 +3,6 @@ import Combine
 import Darwin
 import Foundation
 import ImageIO
-import Security
 @preconcurrency import QuickLookThumbnailing
 @preconcurrency import UserNotifications
 import UniformTypeIdentifiers
@@ -533,26 +532,6 @@ enum API {
     }
 }
 
-enum Vault {
-    private static var query: [CFString: Any] {
-        [kSecClass: kSecClassGenericPassword, kSecAttrService: "Raindrops", kSecAttrAccount: "tunnel"]
-    }
-
-    static func read() -> String {
-        var result: CFTypeRef?
-        let search = query.merging([kSecReturnData: true]) { _, new in new }
-        guard SecItemCopyMatching(search as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return "" }
-        return String(decoding: data, as: UTF8.self)
-    }
-
-    static func write(_ text: String) {
-        let value = text.split(whereSeparator: \.isWhitespace).last.map(String.init) ?? ""
-        SecItemDelete(query as CFDictionary)
-        guard !value.isEmpty else { return }
-        SecItemAdd(query.merging([kSecValueData: Data(value.utf8)]) { _, new in new } as CFDictionary, nil)
-    }
-}
-
 @MainActor
 final class Service: ObservableObject {
     @Published var running = false
@@ -774,42 +753,25 @@ final class Service: ObservableObject {
         guard running else { error = "Start sharing before opening a tunnel."; return }
         guard process?.isRunning != true else { return }
         guard let path = binary() else { error = "Install cloudflared with: brew install cloudflared"; return }
-        let token = Vault.read()
-        let domain = (UserDefaults.standard.string(forKey: "domain") ?? "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "https://", with: "")
-            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        guard token.isEmpty || !domain.isEmpty else { error = "Add the tunnel’s hostname in Settings."; return }
         error = ""
         let child = Process()
         let output = Pipe()
         child.executableURL = URL(fileURLWithPath: path)
-        if token.isEmpty {
-            child.arguments = ["tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:\(port)"]
-        } else {
-            child.arguments = ["tunnel", "--no-autoupdate", "run"]
-            child.environment = ProcessInfo.processInfo.environment.merging(["TUNNEL_TOKEN": token]) { _, new in new }
-        }
+        child.arguments = ["tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:\(port)"]
         child.standardOutput = output; child.standardError = output
         output.fileHandleForReading.readabilityHandler = { [weak self] handle in
             let data = handle.availableData
             guard !data.isEmpty else { handle.readabilityHandler = nil; return }
             guard let text = String(data: data, encoding: .utf8) else { return }
-            let value: String
-            if token.isEmpty {
-                guard let match = text.range(of: "https://[A-Za-z0-9-]+\\.trycloudflare\\.com", options: .regularExpression) else { return }
-                value = String(text[match])
-            } else {
-                guard text.contains("Registered tunnel connection") else { return }
-                value = "https://" + domain
-            }
+            guard let match = text.range(of: "https://[A-Za-z0-9-]+\\.trycloudflare\\.com", options: .regularExpression) else { return }
+            let value = String(text[match])
             Task { @MainActor in self?.tunnel = value; self?.starting = false }
         }
         child.terminationHandler = { [weak self] ended in
             let id = ObjectIdentifier(ended)
             Task { @MainActor in
                 guard let self, let current = self.process, ObjectIdentifier(current) == id else { return }
-                self.error = token.isEmpty ? "The tunnel stopped. Try again later." : "The tunnel stopped. Check the token."
+                self.error = "The tunnel stopped. Try again later."
                 self.stopTunnel()
             }
         }
