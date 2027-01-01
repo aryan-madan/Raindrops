@@ -11,8 +11,8 @@
 <div align="center">
   <table>
     <tr>
-      <td align="center"><img src="./assets/host.png" alt="The Raindrops Mac app with shared photos and messages" width="230"><br><sub>Mac app</sub></td>
-      <td align="center"><img src="./assets/panel.png" alt="Raindrops settings with sharing, PIN, and guest approval" width="230"><br><sub>Settings</sub></td>
+      <td align="center"><img src="./assets/host.png?v=2" alt="The Raindrops Mac app with shared photos and messages" width="230"><br><sub>Mac app</sub></td>
+      <td align="center"><img src="./assets/panel.png?v=2" alt="Raindrops settings with sharing, PIN, and guest approval" width="230"><br><sub>Settings</sub></td>
       <td align="center"><img src="./assets/attachments.png" alt="Raindrops attachments page with shared photos" width="230"><br><sub>Attachments</sub></td>
     </tr>
     <tr>
